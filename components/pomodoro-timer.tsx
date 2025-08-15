@@ -12,16 +12,16 @@ export function PomodoroTimer() {
   const [timerState, setTimerState] = useState<TimerState>("idle")
   const [isRunning, setIsRunning] = useState(false)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const audioRef = useRef<{ play: () => void } | null>(null)
 
   const workDuration = 25 * 60 // 25 minutes
   const breakDuration = 5 * 60 // 5 minutes
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      // Create a simple beep sound using Web Audio API
       const createBeep = () => {
-        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+        const audioContext = new AudioCtx()
         const oscillator = audioContext.createOscillator()
         const gainNode = audioContext.createGain()
 
@@ -38,7 +38,7 @@ export function PomodoroTimer() {
         oscillator.stop(audioContext.currentTime + 0.5)
       }
 
-      audioRef.current = { play: createBeep } as any
+      audioRef.current = { play: createBeep }
     }
   }, [])
 
@@ -48,7 +48,6 @@ export function PomodoroTimer() {
         setTimeLeft((prev) => prev - 1)
       }, 1000)
     } else if (timeLeft === 0) {
-      // Timer finished
       audioRef.current?.play()
 
       if (timerState === "work") {
@@ -124,7 +123,6 @@ export function PomodoroTimer() {
       <div className="mb-8 text-center">
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
           FOCUSSS
-          
         </h1>
         <p className="text-sm text-muted-foreground mt-2 font-medium">⚡⚡⚡</p>
       </div>
@@ -132,7 +130,6 @@ export function PomodoroTimer() {
       <Card className="w-full max-w-sm sm:max-w-md mx-auto p-6 sm:p-8 text-center shadow-lg border-0 bg-card/80 backdrop-blur-sm">
         <div className="relative w-56 h-56 sm:w-64 sm:h-64 mx-auto mb-6 sm:mb-8">
           <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-            {/* Background circle */}
             <circle
               cx="50"
               cy="50"
@@ -142,7 +139,6 @@ export function PomodoroTimer() {
               strokeWidth="2"
               className="text-border opacity-20"
             />
-            {/* Progress circle */}
             <circle
               cx="50"
               cy="50"
@@ -159,7 +155,6 @@ export function PomodoroTimer() {
             />
           </svg>
 
-          {/* Timer display */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <div className="font-serif text-3xl sm:text-4xl font-bold mb-2 tabular-nums">{formatTime(timeLeft)}</div>
             <div className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wider">
@@ -200,12 +195,11 @@ export function PomodoroTimer() {
           </Button>
         </div>
 
-        {/* Instructions */}
         {timerState === "idle" && (
           <p className="text-xs sm:text-sm text-muted-foreground mt-4 sm:mt-6 leading-relaxed px-2">
             Focus for 25 minutes, then take a 5-minute break.
             <br />
-            Click start when you're ready to begin.
+            Click start when you&apos;re ready to begin.
           </p>
         )}
       </Card>
